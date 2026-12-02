@@ -1,175 +1,183 @@
 ---
-import { getCollection } from 'astro:content';
-import BaseLayout from '../layouts/BaseLayout.astro';
+import '../styles/global.css';
 
-// Fetch all posts, sort by date (newest first)
-const allPosts = await getCollection('posts');
-const sortedPosts = allPosts.sort((a, b) => new Date(b.data.date).getTime() - new Date(a.data.date).getTime());
+const title = 'Viraj Sawad';
+const description =
+  'Fourth-year computer engineering student in Kathmandu working on LLMs, agentic systems and representation learning.';
 
-// Get unique tags
-const uniqueTags = Array.from(new Set(allPosts.flatMap(post => post.data.tags)));
-const allTags = ['All', ...uniqueTags];
+const name = 'Viraj Sawad';
+
+// Text is split into words so each one can animate in. *word* = emphasised (ink).
+const toWords = (text: string) =>
+  text.split(' ').map((w) => ({ w: w.replace(/\*/g, ''), em: w.includes('*') }));
+
+const lead = toWords(
+  'Fourth-year computer engineering student in Kathmandu, working on *LLMs,* *agentic* *systems* and *representation* *learning.*'
+);
+
+const thought = toWords(
+  "Somewhere beneath the engineering, I'm genuinely curious about something harder to pin down: whether language models can have something like thought. Not agents calling tools, not chain-of-thought prompting, but actual internal reasoning. I don't have answers yet. That's kind of the point."
+);
+
+const STEP = 0.018; // seconds between words
+const leadStart = 0.7;
+const thoughtStart = leadStart + lead.length * STEP + 0.2;
+const after = thoughtStart + thought.length * STEP;
+
+const roles = [
+  { org: 'Fusemachines', role: 'AI Fellow' },
+  { org: 'AI Safety Nepal', role: 'Epoch Zero Fellow' },
+  { org: 'Leapfrog', role: 'Student Partner' },
+];
+
+const icons = {
+  github:
+    '<path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.4 5.4 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/>',
+  linkedin:
+    '<path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/>',
+  instagram:
+    '<rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>',
+};
+
+const socials = [
+  { name: 'GitHub', href: 'https://github.com/VirajSawad1021', icon: icons.github },
+  { name: 'LinkedIn', href: 'https://www.linkedin.com/in/viraj-sawad-92970a33b/', icon: icons.linkedin },
+  { name: 'Instagram', href: 'https://www.instagram.com/viraj_sawad/', icon: icons.instagram },
+];
+
+const email = 'virajsawad1021@gmail.com';
 ---
 
-<BaseLayout activeTab="posts">
-  <!-- Main Content Canvas -->
-  <main class="max-w-[680px] w-full mx-auto px-6 mb-32 flex-1 mt-16">
-    <!-- Intro Section -->
-    <header class="mb-12">
-      <h1 class="text-4xl md:text-5xl font-extrabold tracking-tight text-on-surface mb-6">
-        Hi, I'm Viraj Sawad.
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body>
+    <main class="stage">
+      <h1 class="name" aria-label={name}>
+        {name.split(' ').map((part, wi) => (
+          <>
+            <span class="part" aria-hidden="true">
+              {[...part].map((ch, ci) => (
+                <span class="ch" style={`--i: ${wi * 6 + ci}`}>{ch}</span>
+              ))}
+            </span>
+            {wi === 0 && ' '}
+          </>
+        ))}
       </h1>
-      <div class="space-y-6">
-        <p class="text-[18px] font-serif leading-relaxed text-on-surface">
-          I am a third-year Computer Engineering student at Kantipur Engineering College, Tribhuvan University, Kathmandu, Nepal. I work at the intersection of LLMs, multi-agent systems, and vision-language models. I'm part of the Fusemachines AI Fellowship (AIF 2026) and the Leapfrog Student Partnership Program (LSPP 5th cohort).
-        </p>
-        <p class="text-[18px] font-serif leading-relaxed text-on-surface italic border-l-2 border-primary pl-4 my-6">
-          Somewhere beneath the engineering, I'm genuinely curious about something harder to pin down: whether language models can have something like thought. Not agents calling tools, not chain-of-thought prompting, but actual internal reasoning. I don't have answers yet. That's kind of the point.
-        </p>
-      </div>
 
-      <p class="text-[16px] text-on-surface-variant leading-relaxed mt-10 mb-4">
-        Outside of my academic coursework, I also:
+      <p class="lead">
+        {lead.map((t, i) => (
+          <>
+            <span class:list={['w', { em: t.em }]} style={`--d: ${(leadStart + i * STEP).toFixed(3)}s`}>{t.w}</span>{' '}
+          </>
+        ))}
       </p>
-      <ul class="list-disc pl-5 space-y-2.5 text-[15px] text-on-surface-variant mb-8">
-        <li>
-          <a href="#writing" class="text-primary font-medium hover:underline">Write</a> deep-dives on LLMs, multi-agent systems, and vision-language models.
-        </li>
-        <li>
-          <strong class="text-on-surface font-medium">Run</strong>, read essays, journal, cook, and explore new music.
-        </li>
-        <li>
-          <strong class="text-on-surface font-medium">Research</strong> whether LLMs can ever genuinely think, not just predict.
-        </li>
+
+      <p class="thought">
+        {thought.map((t, i) => (
+          <>
+            <span class="w" style={`--d: ${(thoughtStart + i * STEP).toFixed(3)}s`}>{t.w}</span>{' '}
+          </>
+        ))}
+      </p>
+
+      <ul class="roles" aria-label="Fellowships and programs">
+        {roles.map((r, i) => (
+          <li class="role" style={`--d: ${(after + 0.1 + i * 0.08).toFixed(3)}s`}>
+            <span class="org">{r.org}</span>
+            <span class="what">{r.role}</span>
+          </li>
+        ))}
       </ul>
-    </header>
 
-    <!-- Reach Out Section (Basab Jha-Style) -->
-    <section class="mb-20">
-      <div class="flex flex-wrap gap-6 font-sans text-sm">
-        <a href="https://github.com/VirajSawad1021" target="_blank" class="text-on-surface font-semibold underline underline-offset-4 hover:text-primary transition-colors duration-200">GitHub</a>
-        <a href="https://www.linkedin.com/in/viraj-sawad-92970a33b/" target="_blank" class="text-on-surface font-semibold underline underline-offset-4 hover:text-primary transition-colors duration-200">LinkedIn</a>
-        <a href="https://www.instagram.com/viraj_sawad/" target="_blank" class="text-on-surface font-semibold underline underline-offset-4 hover:text-primary transition-colors duration-200">Instagram</a>
-        <a href="mailto:virajsawad07@gmail.com" class="text-on-surface font-semibold underline underline-offset-4 hover:text-primary transition-colors duration-200">Email</a>
-      </div>
-    </section>
-
-    <!-- Writing Section -->
-    <section id="writing" class="scroll-mt-24">
-      <h2 class="text-xs font-bold tracking-[0.2em] text-on-surface-variant uppercase mb-8 border-b border-outline-variant/10 pb-2">Latest Writing</h2>
-      
-      <!-- Tag Filter -->
-      <div class="flex flex-wrap gap-2.5 mb-12 items-center justify-start" id="tag-filter-container">
-        {allTags.map((tag, idx) => (
-          <button 
-            data-tag={tag}
-            class={`px-4 py-1.5 rounded-full text-[10px] font-bold tracking-widest uppercase transition-all duration-200 cursor-pointer ${
-              idx === 0 
-                ? 'bg-primary text-[#ffffff]' 
-                : 'bg-secondary-container/20 text-on-secondary-container hover:bg-secondary-container/40'
-            }`}
+      <div class="actions">
+        <a class="btn primary magnetic" href={`mailto:${email}`} style={`--d: ${(after + 0.4).toFixed(3)}s`}>
+          <span class="btn-label">Say hello</span>
+          <svg class="btn-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" /><path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+        {socials.map((s, i) => (
+          <a
+            class="btn icon magnetic"
+            href={s.href}
+            target="_blank"
+            rel="noopener"
+            aria-label={s.name}
+            title={s.name}
+            style={`--d: ${(after + 0.47 + i * 0.07).toFixed(3)}s`}
           >
-            {tag}
-          </button>
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              set:html={s.icon}
+            />
+          </a>
         ))}
       </div>
+    </main>
 
-      <!-- Post List -->
-      <div class="space-y-16" id="posts-container">
-        {sortedPosts.length === 0 ? (
-          <p class="text-sm text-on-surface-variant italic">No posts written yet.</p>
-        ) : (
-          sortedPosts.map(post => (
-            <article 
-              class="group cursor-pointer transition-all duration-300" 
-              data-post-tags={post.data.tags.join(',')}
-            >
-              <div class="flex items-center space-x-4 mb-3">
-                <span class="text-[10px] font-mono tracking-wider text-outline uppercase">
-                  {new Date(post.data.date).toLocaleDateString('en-US', {
-                    day: '2-digit',
-                    month: 'short',
-                    year: 'numeric'
-                  })}
-                </span>
-                {post.data.tags.map(tag => (
-                  <span class="px-2 py-0.5 bg-secondary-container/20 text-on-secondary-container text-[10px] font-bold rounded-full uppercase tracking-tighter">
-                    {tag}
-                  </span>
-                ))}
-                <span class="text-[10px] font-medium text-outline">{post.data.readTime}</span>
-              </div>
-              <a href={`/posts/${post.slug}`} class="block group-hover:text-primary transition-colors duration-200">
-                <h3 class="text-2xl font-bold tracking-tight text-on-surface group-hover:text-primary transition-colors duration-300 mb-2">
-                  {post.data.title}
-                </h3>
-              </a>
-              {post.data.description && (
-                <p class="text-on-surface-variant text-sm leading-relaxed">
-                  {post.data.description}
-                </p>
-              )}
-            </article>
-          ))
-        )}
-      </div>
-    </section>
+    <script>
+      const fine = window.matchMedia('(pointer: fine)').matches;
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    <!-- Lab Notes Subscription -->
-    <div class="mt-32 pt-16 border-t border-outline-variant/10">
-      <div class="bg-surface-container-low p-10 rounded-lg text-center">
-        <h3 class="text-lg font-bold mb-3 tracking-tight text-on-surface">The Lab Notes</h3>
-        <p class="text-xs text-on-surface-variant mb-6 leading-relaxed">
-          A periodic, focused newsletter on robust AI architecture and software systems. Straightforward engineering with zero fluff.
-        </p>
-        <form class="flex flex-col sm:flex-row gap-2 max-w-md mx-auto" action="https://api.web3forms.com/submit" method="POST">
-          <input type="hidden" name="access_key" value="9064fa63-7102-4cc0-9bd5-cb9686c6e47b">
-          <input type="hidden" name="subject" value="New Subscriber to Lab Notes">
-          <input 
-            class="flex-1 bg-surface-container-lowest border border-[#d7c3b1] text-xs px-4 py-3 rounded outline-none focus:border-primary transition-colors" 
-            placeholder="email@address.com" 
-            type="email" 
-            name="email"
-            required
-          />
-          <button type="submit" class="bg-primary text-[#ffffff] px-6 py-3 font-bold text-xs hover:opacity-90 transition-opacity rounded cursor-pointer">
-            Subscribe
-          </button>
-        </form>
-      </div>
-    </div>
-  </main>
-</BaseLayout>
+      if (fine && !still) {
+        // Buttons lean toward the cursor, then spring back
+        document.querySelectorAll<HTMLElement>('.magnetic').forEach((el) => {
+          el.addEventListener('pointermove', (e) => {
+            const r = el.getBoundingClientRect();
+            const x = (e.clientX - r.left - r.width / 2) * 0.28;
+            const y = (e.clientY - r.top - r.height / 2) * 0.35;
+            el.style.translate = `${x}px ${y}px`;
+          });
+          el.addEventListener('pointerleave', () => {
+            el.style.translate = '0px 0px';
+          });
+        });
 
-<script>
-  // Instant vanilla client-side filtering matching Stitch spec
-  const filterButtons = document.querySelectorAll('#tag-filter-container button');
-  const posts = document.querySelectorAll('#posts-container article');
-
-  filterButtons.forEach(btn => {
-    btn.addEventListener('click', () => {
-      // Toggle active states
-      filterButtons.forEach(b => {
-        b.classList.remove('bg-primary', 'text-[#ffffff]');
-        b.classList.add('bg-secondary-container/20', 'text-on-secondary-container');
-      });
-      btn.classList.add('bg-primary', 'text-[#ffffff]');
-      btn.classList.remove('bg-secondary-container/20', 'text-on-secondary-container');
-
-      const selectedTag = btn.getAttribute('data-tag');
-
-      posts.forEach((post) => {
-        const postElement = post as HTMLElement;
-        const postTagsAttr = postElement.getAttribute('data-post-tags');
-        const postTags = postTagsAttr ? postTagsAttr.split(',') : [];
-        if (selectedTag === 'All' || postTags.includes(selectedTag)) {
-          postElement.style.display = 'block';
-          postElement.style.opacity = '1';
-        } else {
-          postElement.style.display = 'none';
-          postElement.style.opacity = '0';
-        }
-      });
-    });
-  });
-</script>
+        // Letters of the name lift as the cursor passes over them
+        const letters = [...document.querySelectorAll<HTMLElement>('.ch')];
+        const name = document.querySelector<HTMLElement>('.name');
+        let raf = 0;
+        let mx = -9999;
+        let my = -9999;
+        const render = () => {
+          raf = 0;
+          for (const l of letters) {
+            const r = l.getBoundingClientRect();
+            const dx = mx - (r.left + r.width / 2);
+            const dy = my - (r.top + r.height / 2);
+            const d = Math.hypot(dx, dy);
+            const pull = Math.max(0, 1 - d / 160);
+            l.style.setProperty('--lift', `${(-pull * 0.12).toFixed(3)}em`);
+            l.style.setProperty('--wght', `${Math.round(650 + pull * 120)}`);
+          }
+        };
+        const queue = () => { if (!raf) raf = requestAnimationFrame(render); };
+        name?.addEventListener('pointermove', (e) => { mx = e.clientX; my = e.clientY; queue(); });
+        name?.addEventListener('pointerleave', () => { mx = my = -9999; queue(); });
+      }
+    </script>
+  </body>
+</html>
